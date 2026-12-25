@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131211" media="(prefers-color-scheme: dark)">
+<title>Where is Omar</title>
+<style>
+:root{
+  --bg:#faf9f7; --card:#ffffff; --card2:#f4f1ee; --ink:#1b1917; --ink2:#5f5753; --ink3:#938983;
+  --line:#e7e1dc; --line2:#f0ebe6; --shadow:0 1px 2px rgba(27,25,23,.04),0 8px 24px rgba(27,25,23,.05);
+  --shadow-lift:0 2px 4px rgba(27,25,23,.05),0 16px 40px rgba(27,25,23,.09);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#131211; --card:#1c1a18; --card2:#242120; --ink:#f4f0ed; --ink2:#b3a9a3; --ink3:#7d736e;
+    --line:#2c2826; --line2:#242120; --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+    --shadow-lift:0 2px 6px rgba(0,0,0,.5),0 20px 50px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  min-height:100dvh;
+}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 64px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:11px}
+.mark{width:34px;height:34px;border-radius:11px;background:var(--ink);color:var(--bg);
+  display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:-.02em;flex:0 0 auto}
+.who{font-weight:650;font-size:16px;letter-spacing:-.01em;line-height:1.2}
+.sub{font-size:12.5px;color:var(--ink3);letter-spacing:.01em}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2);
+  background:var(--card);border:1px solid var(--line);padding:6px 11px;border-radius:999px;font-weight:550}
+.dot{width:7px;height:7px;border-radius:50%;background:#2f7d5a;box-shadow:0 0 0 0 rgba(47,125,90,.5);animation:pulse 2.4s infinite}
+.dot.off{background:#b4451f;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,125,90,.45)}70%{box-shadow:0 0 0 7px rgba(47,125,90,0)}100%{box-shadow:0 0 0 0 rgba(47,125,90,0)}}
+
+/* current status card */
+.now{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px 26px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  transition:box-shadow .25s ease;
+}
+.now::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--sc,#2f7d5a);transition:background .3s ease}
+.now-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.now-label{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:650;margin-bottom:8px}
+.now-status{font-size:34px;font-weight:700;letter-spacing:-.025em;line-height:1.1;color:var(--sc,#2f7d5a);
+  display:flex;align-items:center;gap:12px}
+.now-status svg{width:26px;height:26px;flex:0 0 auto;opacity:.9}
+.now-meta{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13.5px;color:var(--ink2)}
+.now-meta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.timer{font-variant-numeric:tabular-nums;font-weight:650;color:var(--ink)}
+.counter{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);
+  padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:650;color:var(--ink);
+  font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+.counter .pip{width:5px;height:5px;border-radius:50%;background:var(--sc,#2f7d5a)}
+.card-comment{display:block;width:100%;margin-top:13px;padding:13px 0 0;background:transparent;
+  border:0;border-top:1px solid var(--line2);font:inherit;font-size:14px;color:var(--ink);outline:none}
+.card-comment::placeholder{color:var(--ink3)}
+.card-comment:focus{border-top-color:var(--line)}
+.now-note{margin-top:14px;font-size:14px;color:var(--ink2);border-top:1px solid var(--line2);padding-top:13px}
+.now-note:empty{display:none}
+.ring{width:72px;height:72px;flex:0 0 auto;position:relative;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .track{stroke:var(--line);fill:none;stroke-width:4.5}
+.ring .prog{fill:none;stroke:var(--sc,#2f7d5a);stroke-width:4.5;stroke-linecap:round;transition:stroke-dashoffset .6s linear,stroke .3s ease}
+.ring .num{font-size:14px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--sc,#2f7d5a);line-height:1}
+.ring .cap{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:650;margin-top:2px}
+.ring.late .prog{stroke:#b4451f}
+.ring.late .num{color:#b4451f}
+.ring-in{display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* status grid */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+@media (max-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+.btn{
+  display:flex;flex-direction:column;align-items:flex-start;gap:9px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 13px;
+  cursor:pointer;font:inherit;color:var(--ink);text-align:left;transition:transform .12s ease,border-color .15s ease,background .15s ease,box-shadow .15s ease;
+}
+.btn:hover{border-color:var(--bc,var(--ink3));box-shadow:var(--shadow);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.99)}
+.btn[aria-pressed="true"]{background:var(--bbg);border-color:var(--bc);box-shadow:inset 0 0 0 1px var(--bc)}
+.btn svg{width:19px;height:19px;color:var(--bc,var(--ink2))}
+.btn span{font-size:13px;font-weight:600;letter-spacing:-.005em;line-height:1.25}
+.btn small{font-size:11px;color:var(--ink3);font-weight:500;margin-top:-4px}
+
+/* panels */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-top:16px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 3px;font-size:14px;font-weight:650;letter-spacing:-.005em}
+.panel .hint{font-size:12.5px;color:var(--ink3);margin:0 0 14px}
+
+/* agenda */
+.add{display:flex;gap:8px}
+.add input{flex:1;min-width:0;background:var(--card2);border:1px solid transparent;border-radius:11px;
+  padding:11px 13px;font:inherit;font-size:14px;color:var(--ink);outline:none;transition:border-color .15s}
+.add input:focus{border-color:var(--ink3)}
+.add input::placeholder{color:var(--ink3)}
+.add button{background:var(--ink);color:var(--bg);border:0;border-radius:11px;padding:0 16px;font:inherit;
+  font-size:13.5px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.add button:hover{opacity:.85}
+.items{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.items li{display:flex;align-items:flex-start;gap:11px;padding:9px 4px;border-bottom:1px solid var(--line2);font-size:14px}
+.items li:last-child{border-bottom:0}
+.items .tick{width:19px;height:19px;flex:0 0 auto;border-radius:6px;border:1.5px solid var(--line);background:transparent;
+  cursor:pointer;display:grid;place-items:center;margin-top:1px;padding:0;color:transparent;transition:all .15s}
+.items .tick[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.items .tick svg{width:11px;height:11px}
+.items .txt{flex:1;min-width:0;word-break:break-word}
+.items li[data-done="1"] .txt{color:var(--ink3);text-decoration:line-through}
+.items .del{background:transparent;border:0;color:var(--ink3);cursor:pointer;font-size:17px;line-height:1;padding:2px 4px;opacity:0;transition:opacity .15s}
+.items li:hover .del{opacity:1}
+.empty{font-size:13px;color:var(--ink3);padding:10px 4px}
+
+/* share */
+.share-row{display:flex;gap:8px;margin-top:4px}
+.share-row input{flex:1;min-width:0;background:var(--card2);border:1px solid transparent;border-radius:11px;
+  padding:11px 13px;font:inherit;font-size:13px;color:var(--ink2);outline:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.copy{background:var(--ink);color:var(--bg);border:0;border-radius:11px;padding:0 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.copy:hover{opacity:.85}
+.copy.done{background:#2f7d5a}
+
+/* setup */
+.setup{border:1px dashed var(--line);background:transparent;box-shadow:none}
+.setup ol{margin:8px 0 0;padding-left:20px;font-size:13.5px;color:var(--ink2);line-height:1.75}
+.setup ol b{color:var(--ink)}
+.setup code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12.5px;font-family:ui-monospace,Menlo,monospace}
+.field{margin-top:11px}
+.field label{display:block;font-size:12px;color:var(--ink3);margin-bottom:5px;font-weight:600}
+.field input{width:100%;background:var(--card2);border:1px solid transparent;border-radius:10px;padding:10px 12px;
+  font:inherit;font-size:13.5px;color:var(--ink);outline:none}
+.field input:focus{border-color:var(--ink3)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.row2{grid-template-columns:1fr}}
+.primary{margin-top:14px;background:var(--ink);color:var(--bg);border:0;border-radius:11px;padding:11px 20px;
+  font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;width:100%}
+.primary:hover{opacity:.88}
+.msg{margin-top:10px;font-size:12.5px;color:var(--ink3)}
+.msg.err{color:#b4451f}
+.msg.ok{color:#2f7d5a}
+
+/* viewer */
+.view{max-width:560px}
+.big-time{font-size:15px;color:var(--ink2)}
+.agenda-view .items li{border-bottom:0;padding:7px 0}
+.foot{margin-top:26px;text-align:center;font-size:11.5px;color:var(--ink3)}
+.hidden{display:none !important}
+
+/* segmented control */
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;margin-bottom:14px}
+.seg button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--ink2);
+  padding:7px 18px;border-radius:9px;cursor:pointer;transition:background .15s ease,color .15s ease,box-shadow .15s ease}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(27,25,23,.1)}
+@media (prefers-color-scheme: dark){.seg button[aria-pressed="true"]{background:#332f2d;box-shadow:none}}
+
+/* big live timer on the card */
+.bigtime{flex:0 0 auto;text-align:right;padding-left:16px}
+.bigtime .v{font-size:30px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--sc,#2f7d5a);line-height:1}
+.bigtime .k{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-weight:650;margin-top:5px}
+
+/* day view */
+.day{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px 18px;margin-top:16px}
+.day-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:4px}
+.day-head h2{margin:0;font-size:15px;font-weight:650;letter-spacing:-.01em}
+.day-head .total{font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.day-sub{font-size:12.5px;color:var(--ink3);margin:0 0 16px}
+.blocks{display:flex;flex-direction:column;gap:6px}
+.block{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:start;
+  background:var(--bbg);border-left:3px solid var(--bc);border-radius:9px;padding:10px 12px;overflow:hidden}
+.block .t{font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums;font-weight:600;padding-top:2px}
+.block .n{font-size:13.5px;font-weight:650;letter-spacing:-.005em;color:var(--ink)}
+.block .c{font-size:12px;color:var(--ink2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.block .d{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums;font-weight:600;padding-top:2px;white-space:nowrap}
+.block.open .d{color:var(--bc)}
+.summary{margin-top:18px;border-top:1px solid var(--line2);padding-top:13px;display:flex;flex-wrap:wrap;gap:8px}
+.chip2{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);
+  background:var(--card2);border-radius:999px;padding:5px 11px;font-variant-numeric:tabular-nums}
+.chip2 i{width:7px;height:7px;border-radius:50%;display:block}
+.noentries{font-size:13.5px;color:var(--ink3);padding:22px 0 8px;text-align:center}
+
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ============================================================================
+   Where is Omar: a two-person status board.
+   He taps a status, it stays open until he taps another one. Every change is
+   written to a day log, so the calendar view can show where the day went.
+   Sync is Firebase Realtime Database over REST + SSE: no SDK, nothing to update.
+   ============================================================================ */
+
+const STATUSES = [
+  { id:'working',   label:'Working',        color:'#2f7d5a', bg:'#e6f2ec', icon:'<path d="M3 5.5h18v10H3zM8 20h8M12 15.5V20"/>' },
+  { id:'meeting',   label:'In a meeting',   color:'#4a5db3', bg:'#e9ecf8', icon:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.2c2.4.2 4.5 2 4.5 4.8"/>' },
+  { id:'shadowing', label:'Shadowing',      color:'#2b7a78', bg:'#e3f2f1', icon:'<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/>' },
+  { id:'lunch',     label:'Lunch break',    color:'#a9761a', bg:'#fbf0d9', icon:'<path d="M6 3v8a2 2 0 0 0 4 0V3M8 11v10"/><path d="M16.5 3c1.5 1.2 2 3 2 5s-.8 3.4-2 4V21"/>' },
+  { id:'prayer',    label:'Prayer break',   color:'#6b4fa8', bg:'#eee9f8', icon:'<path d="M12 3a6.5 6.5 0 1 0 0 13 5 5 0 0 1 0-13Z"/><path d="M18 5.5 18.9 8l2.6.9-2.6.9L18 12.3l-.9-2.5-2.6-.9 2.6-.9Z"/>' },
+  { id:'toilet',    label:'Toilet break',   color:'#5b6b7a', bg:'#e9eef2', icon:'<path d="M5 3h14v18H5zM5 12h14"/><circle cx="15.2" cy="7.6" r="1.1"/>' },
+  { id:'break',     label:'Break',          color:'#b4651f', bg:'#fbebdd', icon:'<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path d="M17 9.5h1.8a2.2 2.2 0 0 1 0 4.4H17"/><path d="M6 4.5v1.8M10 4v2M14 4.5v1.8"/>' },
+  { id:'off',       label:'Off for the day', color:'#6b6360', bg:'#efece9', icon:'<path d="M12 3v8"/><path d="M6.5 6.8a8 8 0 1 0 11 0"/>' }
+];
+const BY_ID = Object.fromEntries(STATUSES.map(s => [s.id, s]));
+
+const LS = { cfg:'wo:cfg', cred:'wo:cred', board:'wo:board', last:'wo:last', view:'wo:view' };
+const cfg   = load(LS.cfg, null);
+const board = load(LS.board, null) || newBoardId();
+
+function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function rid(){ return Math.random().toString(36).slice(2,10); }
+function newBoardId(){
+  const a = new Uint8Array(12); crypto.getRandomValues(a);
+  const id = Array.from(a).map(b => b.toString(36).padStart(2,'0')).join('').slice(0,20);
+  save(LS.board, id); return id;
+}
+function $(s, r){ return (r||document).querySelector(s); }
+function el(tag, cls, html){ const n = document.createElement(tag); if(cls) n.className = cls; if(html != null) n.innerHTML = html; return n; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- time ---------- */
+const pad = n => String(n).padStart(2,'0');
+function clock(ms){ const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function dur(ms){
+  const s = Math.max(0, Math.floor(ms/1000));
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60);
+  if (h) return h + 'h ' + pad(m) + 'm';
+  if (m) return m + ' min';
+  return s + 's';
+}
+function durShort(ms){
+  const m = Math.max(0, Math.round(ms/60000));
+  if (m < 60) return m + 'm';
+  const h = Math.floor(m/60), r = m%60;
+  return h + 'h' + (r ? ' ' + r + 'm' : '');
+}
+function todayLabel(){
+  return new Date().toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'long' });
+}
+function startOfDay(ms){ const d = new Date(ms); d.setHours(0,0,0,0); return d.getTime(); }
+
+/* ---------- remote ---------- */
+const Remote = {
+  ready(){ return !!(cfg && cfg.db && cfg.key); },
+  authed(){ const c = load(LS.cred, null); return !!(c && c.idToken); },
+  async signIn(email, password){
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(cfg.key), {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email, password, returnSecureToken:true })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(friendlyAuth(j));
+    save(LS.cred, { idToken:j.idToken, refreshToken:j.refreshToken, uid:j.localId, exp:Date.now() + (+j.expiresIn - 60)*1000, email });
+    return true;
+  },
+  async token(){
+    const c = load(LS.cred, null);
+    if (!c) return null;
+    if (c.exp && Date.now() < c.exp) return c.idToken;
+    const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(cfg.key), {
+      method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(c.refreshToken)
+    });
+    const j = await r.json();
+    if (!r.ok) { localStorage.removeItem(LS.cred); return null; }
+    const next = { idToken:j.id_token, refreshToken:j.refresh_token, uid:j.user_id, exp:Date.now() + (+j.expires_in - 60)*1000, email:c.email };
+    save(LS.cred, next);
+    return next.idToken;
+  },
+  url(path){ return cfg.db.replace(/\/$/,'') + '/' + path + '.json'; },
+  async write(data){
+    const t = await this.token();
+    if (!t) throw new Error('Not signed in');
+    const r = await fetch(this.url('boards/' + board) + '?auth=' + encodeURIComponent(t), {
+      method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)
+    });
+    if (!r.ok) throw new Error('Write failed (' + r.status + '). Check the database rules.');
+    return r.json();
+  }
+};
+function friendlyAuth(j){
+  const m = (j && j.error && j.error.message) || '';
+  if (m.includes('INVALID_LOGIN_CREDENTIALS') || m.includes('INVALID_PASSWORD') || m.includes('EMAIL_NOT_FOUND')) return 'Wrong email or password.';
+  if (m.includes('TOO_MANY_ATTEMPTS')) return 'Too many attempts. Wait a minute and try again.';
+  if (m.includes('API_KEY_INVALID') || m.includes('API key not valid')) return 'That API key is not valid.';
+  if (m.includes('OPERATION_NOT_ALLOWED')) return 'Email sign-in is not enabled in your Firebase project yet.';
+  return m || 'Sign-in failed.';
+}
+
+/* ---------- state ---------- */
+let state = { name:'Omar', status:'working', since:Date.now(), comment:'', log:[], agenda:[], updatedAt:0 };
+
+function closeOpen(at){
+  for (let i = state.log.length - 1; i >= 0; i--){
+    if (state.log[i].end == null){ state.log[i].end = at; return; }
+  }
+}
+function openEntry(){
+  for (let i = state.log.length - 1; i >= 0; i--) if (state.log[i].end == null) return state.log[i];
+  return null;
+}
+function setStatus(id){
+  const s = BY_ID[id]; if (!s) return;
+  const now = Date.now();
+  closeOpen(now);
+  state.log.push({ id: rid(), status: id, start: now, end: null, comment: '' });
+  state.status = id; state.since = now; state.comment = '';
+  state.updatedAt = now;
+  push();
+  const ci = document.getElementById('commentIn');
+  if (ci) ci.focus();
+}
+function setComment(v){
+  state.comment = v;
+  const o = openEntry();
+  if (o) o.comment = v;
+  save(LS.last, state);
+}
+function push(){
+  save(LS.last, state);
+  render();
+  if (Remote.ready() && Remote.authed()) Remote.write(state).catch(e => toast(e.message, true));
+}
+
+/* ---------- render ---------- */
+const params = new URLSearchParams(location.search);
+const isViewer = params.has('v');
+const viewBoard = isViewer ? params.get('v') : board;
+const dbUrl = (isViewer && params.get('d')) ? decodeURIComponent(params.get('d')) : (cfg && cfg.db ? cfg.db : '');
+let viewMode = isViewer ? 'now' : (load(LS.view, 'now') === 'today' ? 'today' : 'now');
+
+function statusOf(id){ return BY_ID[id] || BY_ID.working; }
+
+function statusCard(st, viewer){
+  const s = statusOf(st.status);
+  const since = st.since || Date.now();
+  const card = el('section', 'now');
+  card.style.setProperty('--sc', s.color);
+  card.innerHTML = `
+    <div class="now-head">
+      <div>
+        <div class="now-label">${viewer ? 'Right now' : 'Your status'}</div>
+        <div class="now-status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg>
+          <span>${esc(s.label)}</span>
+        </div>
+        <div class="now-meta"><span>Since <b>${clock(since)}</b></span></div>
+      </div>
+      <div class="bigtime">
+        <div class="v" data-live>${dur(Date.now()-since)}</div>
+        <div class="k">in this status</div>
+      </div>
+    </div>
+    ${viewer
+      ? ((st.comment || st.note) ? `<div class="now-note">${esc(st.comment || st.note)}</div>` : '')
+      : `<input id="commentIn" class="card-comment" type="text" maxlength="140" autocomplete="off"
+           placeholder="Add a comment for this status, optional" value="${esc(st.comment || '')}">`}
+  `;
+  return card;
+}
+
+function todayEntries(){
+  const from = startOfDay(Date.now());
+  return (state.log || []).filter(e => e.start >= from)
+    .sort((a,b) => a.start - b.start)
+    .map(e => ({ ...e, end: e.end == null ? Date.now() : e.end }));
+}
+
+function dayView(){
+  const entries = todayEntries();
+  const wrap = el('section','day');
+  if (!entries.length){
+    wrap.innerHTML = `<div class="day-head"><h2>Today</h2></div>
+      <div class="noentries">Nothing recorded yet today. Pick a status and it starts filling in.</div>`;
+    return wrap;
+  }
+  const total = entries.reduce((a,e) => a + (e.end - e.start), 0);
+  let html = `<div class="day-head"><h2>Today</h2><span class="total">${durShort(total)} tracked</span></div>
+    <p class="day-sub">${todayLabel()}, first entry at ${clock(entries[0].start)}</p><div class="blocks">`;
+  entries.forEach(e => {
+    const s = statusOf(e.status);
+    const open = e.end === null || e === entries[entries.length-1];
+    const mins = (e.end - e.start)/60000;
+    const h = Math.max(50, Math.min(240, mins * 0.95));
+    html += `<div class="block${open?' open':''}" style="--bc:${s.color};--bbg:${s.bg};height:${h}px">
+        <div class="t">${clock(e.start)}</div>
+        <div><div class="n">${esc(s.label)}</div>${e.comment ? `<div class="c">${esc(e.comment)}</div>` : ''}</div>
+        <div class="d"${open ? ' data-live-entry="' + e.start + '"' : ''}>${durShort(e.end - e.start)}</div>
+      </div>`;
+  });
+  html += '</div>';
+  const byStatus = {};
+  entries.forEach(e => { byStatus[e.status] = (byStatus[e.status] || 0) + (e.end - e.start); });
+  html += '<div class="summary">' + Object.keys(byStatus).map(k => {
+    const s = statusOf(k);
+    return `<span class="chip2"><i style="background:${s.color}"></i>${esc(s.label)} ${durShort(byStatus[k])}</span>`;
+  }).join('') + '</div>';
+  wrap.innerHTML = html;
+  return wrap;
+}
+
+function header(connectedLabel, connected){
+  const t = el('div','top');
+  t.innerHTML = `<div class="brand">
+      <div class="mark">${esc((state.name||'O')[0].toUpperCase())}</div>
+      <div><div class="who">${esc(state.name || 'Status')}</div><div class="sub">${todayLabel()}</div></div>
+    </div>
+    <div class="live"><span class="dot${connected?'':' off'}"></span><span data-conn>${connectedLabel}</span></div>`;
+  return t;
+}
+function toggle(){
+  const s = el('div','seg');
+  s.innerHTML = `<button type="button" data-v="now" aria-pressed="${viewMode==='now'}">Now</button>
+    <button type="button" data-v="today" aria-pressed="${viewMode==='today'}">Today</button>`;
+  s.querySelectorAll('button').forEach(b => b.onclick = () => {
+    viewMode = b.dataset.v;
+    if (!isViewer) save(LS.view, viewMode);
+    render();
+  });
+  return s;
+}
+
+function renderViewer(){
+  const app = $('#app'); app.className = 'wrap view'; app.innerHTML = '';
+  app.appendChild(header(dbUrl ? 'Live' : 'Not connected', !!dbUrl));
+  app.appendChild(toggle());
+  if (viewMode === 'now') app.appendChild(statusCard(state, true));
+  else app.appendChild(dayView());
+  if (viewMode === 'now' && state.agenda && state.agenda.length){
+    const p = el('section','panel agenda-view');
+    p.innerHTML = `<h2>Today's agenda</h2><ul class="items">${state.agenda.map(a => `
+      <li data-done="${a.done?1:0}"><span class="tick" aria-checked="${a.done?'true':'false'}">${a.done?'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.3 4.7 9 10 3.3"/></svg>':''}</span>
+      <span class="txt">${esc(a.text)}</span></li>`).join('')}</ul>`;
+    app.appendChild(p);
+  }
+  const f = el('div','foot'); f.textContent = 'This page updates on its own. Nothing to refresh.'; app.appendChild(f);
+}
+
+function renderOwner(){
+  const app = $('#app'); app.className = 'wrap'; app.innerHTML = '';
+  const connected = Remote.ready() && Remote.authed();
+  app.appendChild(header(connected ? 'Live' : (Remote.ready() ? 'Signed out' : 'Not connected'), connected));
+  app.appendChild(toggle());
+
+  if (viewMode === 'now'){
+    const card = statusCard(state, false); app.appendChild(card);
+    const grid = el('div','grid');
+    STATUSES.forEach(s => {
+      const b = el('button','btn'); b.type = 'button';
+      b.setAttribute('aria-pressed', String(state.status === s.id));
+      b.style.setProperty('--bc', s.color);
+      b.style.setProperty('--bbg','var(--card2)');
+      b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg>
+        <span>${esc(s.label)}</span>`;
+      b.onclick = () => setStatus(s.id);
+      grid.appendChild(b);
+    });
+    app.appendChild(grid);
+  } else {
+    app.appendChild(dayView());
+  }
+
+  /* agenda */
+  const agP = el('section','panel');
+  agP.innerHTML = `<h2>Today's agenda</h2><p class="hint">Add what you are working through. She sees it too.</p>
+    <div class="add"><input id="agIn" type="text" maxlength="120" placeholder="Add an item and press enter"><button id="agAdd" type="button">Add</button></div>
+    <ul class="items" id="agList"></ul>`;
+  app.appendChild(agP);
+
+  /* share */
+  const link = location.origin + location.pathname + '?v=' + viewBoard + (cfg && cfg.db ? '&d=' + encodeURIComponent(cfg.db) : '');
+  const shareP = el('section','panel');
+  shareP.innerHTML = `<h2>Link for your boss</h2><p class="hint">Read-only. She sees your status and your day live, and can change nothing.</p>
+    <div class="share-row"><input id="shareIn" readonly value="${esc(link)}"><button class="copy" id="copyBtn" type="button">Copy</button></div>`;
+  app.appendChild(shareP);
+
+  if (!Remote.ready() || !Remote.authed()) app.appendChild(setupPanel());
+
+  /* wiring */
+  const commentIn = $('#commentIn', app);
+  if (commentIn){
+    commentIn.addEventListener('input', () => setComment(commentIn.value));
+    commentIn.addEventListener('change', () => { state.updatedAt = Date.now(); push(); });
+    commentIn.addEventListener('blur', () => { state.updatedAt = Date.now(); push(); });
+  }
+
+  const agIn = $('#agIn', app), agList = $('#agList', app);
+  function drawAgenda(){
+    agList.innerHTML = '';
+    if (!state.agenda || !state.agenda.length){ agList.innerHTML = '<li class="empty">Nothing yet.</li>'; return; }
+    state.agenda.forEach((a, i) => {
+      const li = el('li'); li.dataset.done = a.done ? '1' : '0';
+      li.innerHTML = `<button class="tick" type="button" aria-checked="${a.done?'true':'false'}">${a.done?'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.3 4.7 9 10 3.3"/></svg>':''}</button>
+        <span class="txt">${esc(a.text)}</span><button class="del" type="button" title="Remove">×</button>`;
+      $('.tick', li).onclick = () => { a.done = !a.done; state.updatedAt = Date.now(); drawAgenda(); push(); };
+      $('.del', li).onclick = () => { state.agenda.splice(i,1); state.updatedAt = Date.now(); drawAgenda(); push(); };
+      agList.appendChild(li);
+    });
+  }
+  function addItem(){
+    const v = agIn.value.trim(); if (!v) return;
+    state.agenda = state.agenda || [];
+    state.agenda.push({ id: rid(), text:v, done:false });
+    agIn.value = ''; state.updatedAt = Date.now(); drawAgenda(); push();
+  }
+  $('#agAdd', app).onclick = addItem;
+  agIn.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); addItem(); } });
+  drawAgenda();
+
+  const copyBtn = $('#copyBtn', app);
+  copyBtn.onclick = async () => {
+    $('#shareIn', app).select();
+    try {
+      if (navigator.clipboard) await navigator.clipboard.writeText(link); else document.execCommand('copy');
+      copyBtn.textContent = 'Copied'; copyBtn.classList.add('done');
+      setTimeout(() => { copyBtn.textContent = 'Copy'; copyBtn.classList.remove('done'); }, 1400);
+    } catch(e){ document.execCommand('copy'); }
+  };
+}
+
+function setupPanel(){
+  const p = el('section','panel setup');
+  const ready = Remote.ready();
+  p.innerHTML = `<h2>${ready ? 'Sign in' : 'Connect your database'}</h2>
+    <p class="hint">${ready ? 'Sign in with the account you created for yourself. Nobody else can change your status.' : 'Four minutes once, then you never touch this again.'}</p>
+    ${ready ? '' : `
+    <ol>
+      <li>Go to <b>console.firebase.google.com</b> and add a project. Name it anything.</li>
+      <li>Left menu, <b>Build, Realtime Database</b>, create a database, pick <b>test mode</b> for now.</li>
+      <li>Open the <b>Rules</b> tab, paste the rules below, publish.</li>
+      <li><b>Build, Authentication</b>, get started, enable <b>Email/Password</b>, then add a user with your email and a password.</li>
+      <li><b>Project settings</b>, <b>Your apps</b>, add a web app, copy the two values below.</li>
+    </ol>
+    <pre style="background:var(--card2);padding:12px;border-radius:10px;font-size:11.5px;overflow:auto;margin:12px 0 0;line-height:1.5">{
+  "rules": {
+    "boards": {
+      "$board": {
+        ".read": true,
+        ".write": "auth != null"
+      }
+    }
+  }
+}</pre>
+    <div class="row2">
+      <div class="field"><label>Database URL</label><input id="cfgDb" placeholder="https://your-project-default-rtdb.firebaseio.com" value="${esc(cfg&&cfg.db||'')}"></div>
+      <div class="field"><label>Web API key</label><input id="cfgKey" placeholder="AIza..." value="${esc(cfg&&cfg.key||'')}"></div>
+    </div>
+    <button class="primary" id="cfgSave" type="button">Save and continue</button>`}
+    ${ready ? `
+    <div class="row2">
+      <div class="field"><label>Email</label><input id="authEmail" type="email" autocomplete="username"></div>
+      <div class="field"><label>Password</label><input id="authPass" type="password" autocomplete="current-password"></div>
+    </div>
+    <button class="primary" id="authGo" type="button">Sign in</button>` : ''}
+    <div class="msg" id="authMsg"></div>`;
+  setTimeout(() => {
+    const cfgSave = $('#cfgSave', p);
+    if (cfgSave) cfgSave.onclick = () => {
+      const db = $('#cfgDb', p).value.trim(), key = $('#cfgKey', p).value.trim();
+      if (!db || !key) { toast('Fill both fields.', true); return; }
+      save(LS.cfg, { db, key }); location.reload();
+    };
+    const authGo = $('#authGo', p);
+    if (authGo) authGo.onclick = async () => {
+      const email = $('#authEmail', p).value.trim(), pass = $('#authPass', p).value;
+      const msg = $('#authMsg', p);
+      msg.className = 'msg'; msg.textContent = 'Signing in...';
+      try { await Remote.signIn(email, pass); msg.className = 'msg ok'; msg.textContent = 'Signed in.';
+        setTimeout(() => location.reload(), 500);
+      } catch(e){ msg.className = 'msg err'; msg.textContent = e.message; }
+    };
+  }, 0);
+  return p;
+}
+
+function toast(text, err){
+  const t = el('div'); t.textContent = text;
+  t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:'+(err?'#b4451f':'#1b1917')+';color:#fff;padding:10px 16px;border-radius:11px;font-size:13px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw';
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+}
+
+function render(){ if (isViewer) renderViewer(); else renderOwner(); }
+
+function tick(){
+  const since = state.since || Date.now();
+  document.querySelectorAll('[data-live]').forEach(n => n.textContent = dur(Date.now() - since));
+  document.querySelectorAll('[data-live-entry]').forEach(n => {
+    const s = +n.getAttribute('data-live-entry');
+    n.textContent = durShort(Date.now() - s);
+  });
+}
+
+/* ---------- boot ---------- */
+(function boot(){
+  if (isViewer){
+    render();
+    const url = (dbUrl ? dbUrl.replace(/\/$/,'') : '') + '/boards/' + viewBoard + '.json';
+    if (dbUrl){
+      let fails = 0, pollTimer = null;
+      const poll = () => {
+        if (pollTimer) return;
+        pollTimer = setInterval(async () => {
+          try { const r = await fetch(url); const d = await r.json(); if (d){ Object.assign(state, d); render(); } } catch(e){}
+        }, 5000);
+      };
+      const es = new EventSource(url);
+      es.addEventListener('put', ev => {
+        const d = JSON.parse(ev.data);
+        if (d.path === '/' && d.data){ Object.assign(state, d.data); render(); }
+      });
+      es.onopen = () => { fails = 0; const c = $('[data-conn]'); if (c) c.textContent = 'Live'; };
+      es.onerror = () => {
+        fails++; const c = $('[data-conn]');
+        if (fails >= 2){ if (c) c.textContent = 'Checking'; poll(); } else if (c) c.textContent = 'Reconnecting';
+      };
+    }
+    setInterval(tick, 1000);
+    return;
+  }
+
+  const last = load(LS.last, null);
+  if (last) Object.assign(state, last);
+  if (!Array.isArray(state.log)) state.log = [];
+  if (!state.since) state.since = Date.now();
+
+  // roll the day over: close anything left open from before midnight
+  const sod = startOfDay(Date.now());
+  const o = openEntry();
+  if (o && o.start < sod){
+    o.end = sod;
+    state.log.push({ id: rid(), status: 'working', start: Date.now(), end: null, comment: '' });
+    state.status = 'working'; state.since = Date.now(); state.comment = '';
+  }
+  // keep two days of history at most
+  const cutoff = sod - 2*86400000;
+  state.log = state.log.filter(e => (e.end || e.start) >= cutoff);
+  if (!o && !state.log.some(e => e.end == null) && state.log.length === 0){
+    state.log.push({ id: rid(), status: state.status || 'working', start: state.since || Date.now(), end: null, comment: state.comment || '' });
+  }
+  save(LS.last, state);
+
+  render();
+  setInterval(tick, 1000);
+
+  if (Remote.ready() && Remote.authed()){
+    Remote.write(state).catch(() => {});
+    const url = cfg.db.replace(/\/$/,'') + '/boards/' + board + '.json';
+    const es = new EventSource(url);
+    es.addEventListener('put', ev => {
+      const d = JSON.parse(ev.data);
+      if (d.path === '/' && d.data && d.data.updatedAt && d.data.updatedAt > (state.updatedAt||0)){
+        Object.assign(state, d.data); save(LS.last, state); render();
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
